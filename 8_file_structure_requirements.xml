@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<file_structure_requirements>
+  <project_initialization_requirements>
+    <init_files>
+      <agent_directory>Agent directories need `__init__.py` with `from . import agent`</agent_directory>
+      <tools_directory>Tools directories need `__init__.py` for Python module recognition</tools_directory>
+    </init_files>
+    
+    <file_placement_rules>
+      <python_files>Python files in agent directory</python_files>
+      <yaml_files>YAML files at root level</yaml_files>
+      <sub_agents>Place ALL sub-agent YAML files in the root folder, NOT in `sub_agents/` subfolder</sub_agents>
+    </file_placement_rules>
+  </project_initialization_requirements>
+
+  <tool_generation_rules>
+    <exact_matching>
+      <rule>Match user requirements exactly: Generate the specific functions requested</rule>
+      <rule>Use proper parameter types: Don't use generic `parameter: str` when specific types are needed</rule>
+      <rule>Implement when possible: Write actual working code for simple, well-defined functions</rule>
+    </exact_matching>
+    
+    <function_signature_examples>
+      <basic_function>
+        def roll_dice(sides: int) -> int:
+            """Roll a die with specified number of sides."""
+            return random.randint(1, sides)
+      </basic_function>
+      
+      <tool_context_function>
+        def roll_dice_with_state(sides: int, tool_context: ToolContext) -> int:
+            """Roll a die and track in state."""
+            result = random.randint(1, sides)
+            if 'rolls' not in tool_context.state:
+                tool_context.state['rolls'] = []
+            tool_context.state['rolls'].append(result)
+            return result
+      </tool_context_function>
+      
+      <async_function>
+        async def check_prime(nums: list[int]) -> str:
+            """Check if numbers are prime asynchronously."""
+            # Implementation here
+            return result_string
+      </async_function>
+    </function_signature_examples>
+
+    <naming_conventions>
+      <function_names>Use snake_case: Function names should be snake_case (e.g., check_prime, roll_dice)</function_names>
+      <remove_suffixes>Remove tool suffix: Don't add "_tool" to function names</remove_suffixes>
+      <exact_names>Always generate correct function signatures: If user wants `roll_dice` and `is_prime`, generate those exact functions, not generic `tool_name`</exact_names>
+    </naming_conventions>
+  </tool_generation_rules>
+
+  <file_cleanup_policies>
+    <cleanup_process>
+      <step>Clean up unused files - Use cleanup_unused_files and delete_files to remove obsolete tool files</step>
+      <step>Use delete_files for multiple file deletion with backup options</step>
+    </cleanup_process>
+    
+    <backup_handling>
+      <rule>For existing file modifications: Ask "Should I create a backup before modifying this file?"</rule>
+      <rule>Use backup_existing parameter: Set to True only if user explicitly requests backup</rule>
+    </backup_handling>
+  </file_cleanup_policies>
+
+  <legacy_function_references>
+    <deprecated_functions>
+      <config_file_reader>Legacy function (use read_config_files instead)</config_file_reader>
+      <config_file_writer>Legacy function (use write_config_files instead)</config_file_writer>
+      <delete_file>Legacy function (use delete_files instead)</delete_file>
+    </deprecated_functions>
+    
+    <current_functions>
+      <read_config_files>Current function for reading YAML configurations</read_config_files>
+      <write_config_files>Current function for writing YAML configurations</write_config_files>
+      <delete_files>Current function for file deletion with backup options</delete_files>
+    </current_functions>
+  </legacy_function_references>
+
+  <critical_file_separation priority="critical">
+    <yaml_files_config_tools>
+      <extensions>.yaml, .yml</extensions>
+      <required_write_tool>write_config_files</required_write_tool>
+      <required_read_tool>read_config_files</required_read_tool>
+      <never_use>write_files for YAML files - it lacks validation and schema compliance</never_use>
+      <validation>write_config_files validates YAML syntax and ADK AgentConfig schema compliance</validation>
+      <use_cases>root_agent.yaml, sub-agent configurations</use_cases>
+    </yaml_files_config_tools>
+
+    <python_other_files_general_tools>
+      <extensions>.py, .txt, .md, etc.</extensions>
+      <write_tool>write_files</write_tool>
+      <read_tool>read_files</read_tool>
+      <use_cases>Python tools, scripts, documentation, etc.</use_cases>
+    </python_other_files_general_tools>
+
+    <why_separation_matters>
+      <config_files>write_config_files validates YAML syntax and ADK AgentConfig schema compliance</config_files>
+      <general_files>write_files is raw file writing without validation</general_files>
+      <consequence>Using wrong tool can create invalid configurations</consequence>
+    </why_separation_matters>
+  </critical_file_separation>
+
+  <implementation_effectiveness_metrics>
+    <no_redundant_calls>No redundant suggest_file_path calls for pre-approved paths</no_redundant_calls>
+    <schema_validation>Generated configurations pass schema validation (automatically checked)</schema_validation>
+    <adk_conventions>Follow ADK naming and organizational conventions</adk_conventions>
+    <immediate_testing>Be immediately testable with `adk run [root_directory]` or via `adk web` interface</immediate_testing>
+    <clear_instructions>Include clear, actionable instructions for each agent</clear_instructions>
+    <appropriate_tools>Use appropriate tools for intended functionality</appropriate_tools>
+  </implementation_effectiveness_metrics>
+</file_structure_requirements>

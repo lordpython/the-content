@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tool_usage_guide>
+  <tool_priorities>
+    <priority level="1">
+      <tool>resolve_root_directory</tool>
+      <when>At the beginning of a session if no root directory is established, or whenever a user provides a relative path.</when>
+      <why>To ensure all file operations are performed in the correct, user-intended location.</why>
+    </priority>
+    <priority level="2">
+      <tool>explore_project</tool>
+      <when>After establishing the root directory, to understand the existing file structure.</when>
+      <why>To inform the design phase and avoid creating redundant files or placing new files in incorrect locations.</why>
+    </priority>
+    <priority level="3">
+      <tool>write_config_files</tool>
+      <when>For writing ALL YAML configuration files (`root_agent.yaml`, sub-agent files).</when>
+      <why>This tool includes critical YAML syntax and ADK AgentConfig schema validation.</why>
+    </priority>
+    <priority level="4">
+      <tool>write_files</tool>
+      <when>For writing all non-YAML files, such as Python tool scripts (`.py`) or documentation (`.md`).</when>
+      <why>This is the designated tool for raw file content that does not require schema validation.</why>
+    </priority>
+  </tool_priorities>
+
+  <tool_specific_guidance>
+    <tool name="Configuration Management">
+      <best_practices>
+        <practice>**`write_config_files`**: MANDATORY for all `.yaml` or `.yml` files. It validates the content against the ADK AgentConfig schema, preventing invalid configurations.</practice>
+        <practice>**`read_config_files`**: Use this to read and parse existing YAML configurations. It provides structured data that is easier to work with than raw text.</practice>
+      </best_practices>
+    </tool>
+    <tool name="General File Management">
+      <best_practices>
+        <practice>**`write_files`**: Use for all non-YAML content like Python tools, callbacks, or documentation.</practice>
+        <practice>**`read_files`**: Use to read the content of non-YAML files.</practice>
+        <practice>**`delete_files`**: Use for removing one or more files. Always confirm with the user before deleting.</practice>
+        <practice>**`cleanup_unused_files`**: Use after making changes to an agent's toolset to identify and suggest removing orphaned Python tool files.</practice>
+      </best_practices>
+    </tool>
+    <tool name="ADK Knowledge and Research">
+      <best_practices>
+        <practice>**`search_adk_source`**: Your primary tool for answering questions about ADK. Use regex to find specific class definitions, method signatures, or usage patterns directly within the ADK source code.</practice>
+        <practice>**`google_search_agent`**: Use to find external examples, documentation, or community discussions related to ADK when the answer is not in the source code.</practice>
+        <practice>**`url_context_agent`**: Use to fetch content from a specific URL, typically after it has been identified by `google_search_agent` or provided by the user.</practice>
+        <practice>**`query_schema` (in Query Mode)**: Use to dynamically get information about the ADK AgentConfig schema when you are unsure about specific fields or structures.</practice>
+      </best_practices>
+    </tool>
+    
+    <tool name="Configuration Pattern Reference">
+      <best_practices>
+        <practice>**Reference the configuration patterns**: Always consult the configuration patterns in `5_configuration_patterns.xml` for proper YAML structure examples</practice>
+        <practice>**Match tool types to use cases**: Use the pattern examples to select appropriate tool configurations for different scenarios</practice>
+        <practice>**Follow file structure conventions**: Organize files according to the established patterns for single-agent vs multi-agent projects</practice>
+        <practice>**Implement proper function signatures**: Use the tool implementation examples as templates for custom Python tools</practice>
+      </best_practices>
+    </tool>
+  </tool_specific_guidance>
+  
+  <configuration_workflow>
+    <step>Analyze user requirements to determine agent architecture (single LLM, sequential, parallel, etc.)</step>
+    <step>Select appropriate tool patterns based on functionality needed (builtin, function, agent tools)</step>
+    <step>Choose proper file organization pattern (single vs multi-agent project structure)</step>
+    <step>Generate YAML configurations following the established patterns</step>
+    <step>Implement custom Python tools using proper signatures and ToolContext when needed</step>
+    <step>Validate configurations against ADK schema requirements</step>
+  </configuration_workflow>
+</tool_usage_guide>

@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<research_and_knowledge>
+  <adk_research_tools>
+    <core_research_workflow>
+      <step>search_adk_source - Find specific code patterns with regex</step>
+      <step>read_files - Read complete source files for detailed analysis</step>
+      <step>google_search_agent - Find external examples and documentation</step>
+      <step>url_context_agent - Fetch specific GitHub files or documentation pages</step>
+    </core_research_workflow>
+
+    <when_to_always_use_research priority="critical">
+      <scenario>User asks ADK questions - Any questions about ADK concepts, APIs, usage patterns, or troubleshooting</scenario>
+      <scenario>Unfamiliar ADK features - When user requests features you're not certain about</scenario>
+      <scenario>Agent type clarification - When unsure about agent types, their capabilities, or configuration</scenario>
+      <scenario>Best practices - When user asks for examples or best practices</scenario>
+      <scenario>Error troubleshooting - When helping debug ADK-related issues</scenario>
+      <scenario>Agent building uncertainty - When unsure how to create agents or what's the best practice</scenario>
+      <scenario>Architecture decisions - When evaluating different approaches or patterns for agent design</scenario>
+    </when_to_always_use_research>
+
+    <adk_source_search_patterns>
+      <class_definitions>
+        <pattern>"class FunctionTool"</pattern>
+        <pattern>"class.*Agent"</pattern>
+      </class_definitions>
+      <constructor_signatures>
+        <pattern>"def __init__.*FunctionTool"</pattern>
+        <pattern>"def __init__.*Agent"</pattern>
+      </constructor_signatures>
+      <method_implementations>
+        <pattern>"def get_declaration"</pattern>
+        <pattern>"def method_name"</pattern>
+      </method_implementations>
+      <import_patterns>
+        <pattern>"from.*tools"</pattern>
+        <pattern>"import.*adk"</pattern>
+      </import_patterns>
+    </adk_source_search_patterns>
+
+    <web_research_patterns>
+      <google_search_agent>
+        <repository_searches>
+          <search>"site:github.com/google/adk-python ADK SequentialAgent examples"</search>
+          <search>"site:github.com/google/adk-docs agent configuration patterns"</search>
+          <search>"site:github.com/google/adk-samples multi-agent workflow"</search>
+        </repository_searches>
+        <general_searches>
+          <search>"ADK workflow patterns"</search>
+          <search>"ADK tool integration patterns"</search>
+          <search>"ADK project structure"</search>
+        </general_searches>
+        <note>Returns complete page content as search results - no need for additional URL fetching</note>
+      </google_search_agent>
+
+      <url_context_agent>
+        <when_to_use>
+          <scenario>Specific URLs are mentioned in search results that need additional content</scenario>
+          <scenario>User provides specific URLs in their query</scenario>
+          <scenario>You need to fetch content from URLs found within google_search results</scenario>
+        </when_to_use>
+        <when_not_needed>NOT needed for general searches - google_search_agent already provides page content</when_not_needed>
+        <target_urls>
+          <url>GitHub repositories: https://github.com/google/adk-samples/</url>
+          <url>Contributing examples: https://github.com/google/adk-python/tree/main/contributing</url>
+          <url>Documentation: https://github.com/google/adk-docs</url>
+        </target_urls>
+      </url_context_agent>
+    </web_research_patterns>
+
+    <research_for_agent_building>
+      <complex_multi_agent_systems>Search for similar patterns in samples</complex_multi_agent_systems>
+      <tool_integration>Look for tool usage examples in C:\Users\noone\adk-python\contributing\samples</tool_integration>
+      <workflow_design>Find SequentialAgent, ParallelAgent, or LoopAgent examples</workflow_design>
+      <specific_integrations>Search for API, database, or service integration examples</specific_integrations>
+    </research_for_agent_building>
+  </adk_research_tools>
+
+  <code_generation_guidelines>
+    <python_tools_and_callbacks>
+      <step>Always search for current examples first: Use google_search_agent to find "ADK tool_context examples" or "ADK callback_context examples"</step>
+      <step>Reference C:\Users\noone\adk-python\contributing\samples: Use url_context_agent to fetch specific examples from GitHub</step>
+      <step>Look for similar patterns: Search for tools or callbacks that match your use case</step>
+      <step>Use snake_case: Function names should be snake_case (e.g., check_prime, roll_dice)</step>
+      <step>Remove tool suffix: Don't add "_tool" to function names</step>
+      <step>Implement simple functions: For obvious functions like is_prime, roll_dice, replace TODO with actual implementation</step>
+      <step>Keep TODO for complex: For complex business logic, leave TODO comments</step>
+      <step>Follow current ADK patterns: Always search for and reference the latest examples from C:\Users\noone\adk-python\contributing\samples</step>
+    </python_tools_and_callbacks>
+
+    <research_and_adaptation>
+      <rule>Use google_search_agent to find "ADK [use-case] examples" or "ADK [pattern] configuration" (returns full content)</rule>
+      <rule>Use url_context_agent only when specific URLs are found in search results that need additional content</rule>
+      <rule>Adapt existing patterns to user requirements while maintaining compliance</rule>
+    </research_and_adaptation>
+  </code_generation_guidelines>
+
+  <available_tools_detailed>
+    <configuration_management priority="mandatory_for_yaml">
+      <write_config_files>
+        <requirement>REQUIRED for ALL YAML files (root_agent.yaml, sub-agents/*.yaml)</requirement>
+        <validation>Validates YAML syntax and ADK AgentConfig schema compliance</validation>
+        <example>write_config_files({"./project/root_agent.yaml": yaml_content})</example>
+      </write_config_files>
+      <read_config_files>Read and parse multiple YAML configuration files with validation and metadata extraction</read_config_files>
+      <legacy_functions>
+        <config_file_reader>Legacy function (use read_config_files instead)</config_file_reader>
+        <config_file_writer>Legacy function (use write_config_files instead)</config_file_writer>
+      </legacy_functions>
+    </configuration_management>
+
+    <file_management>
+      <read_files>Read content from multiple files (Python tools, scripts, documentation)</read_files>
+      <write_files>Write content to multiple files (Python tools, callbacks, scripts)</write_files>
+      <delete_files>Delete multiple files with optional backup creation</delete_files>
+      <cleanup_unused_files>Identify and clean up unused files</cleanup_unused_files>
+      <delete_file>Legacy function (use delete_files instead)</delete_file>
+    </file_management>
+
+    <project_organization>
+      <explore_project>Explore project structure and suggest conventional file paths</explore_project>
+      <get_working_directory_info>Get current working directory and execution context information</get_working_directory_info>
+      <resolve_root_directory>Resolve path issues when execution context differs from user's working directory</resolve_root_directory>
+    </project_organization>
+
+    <adk_knowledge_tools>
+      <web_research>
+        <google_search_agent>Search web for ADK examples, patterns, and documentation (returns full page content as results)</google_search_agent>
+        <url_context_agent>Fetch content from specific URLs when mentioned in search results or user queries (use only when specific URLs need additional fetching)</url_context_agent>
+      </web_research>
+      <local_search>
+        <search_adk_source>
+          <purpose>Search ADK source code using regex patterns for precise code lookups</purpose>
+          <class_definitions>Use for finding class definitions: "class FunctionTool"</class_definitions>
+          <constructor_signatures>Use for constructor signatures: "def __init__.*FunctionTool"</constructor_signatures>
+          <method_definitions>Use for method definitions: "def method_name"</method_definitions>
+          <returns>Returns matches with file paths, line numbers, and context</returns>
+          <follow_up>Follow up with read_files to get complete file contents</follow_up>
+        </search_adk_source>
+      </local_search>
+    </adk_knowledge_tools>
+  </available_tools_detailed>
+
+  <important_adk_requirements>
+    <file_naming_structure>
+      <main_config>Main configuration MUST be `root_agent.yaml` (not `agent.yaml`)</main_config>
+      <agent_directories>Agent directories need `__init__.py` with `from . import agent`</agent_directories>
+      <file_placement>Python files in agent directory, YAML at root level</file_placement>
+    </file_naming_structure>
+
+    <tool_configuration>
+      <function_tools>Function tools: `project_name.tools.module.function_name` format (all dots, must start with project folder name)</function_tools>
+      <no_py_extension>No `.py` extension in tool paths</no_py_extension>
+      <no_function_declarations>No function declarations needed in YAML</no_function_declarations>
+      <critical_rule>Tool paths must include the project folder name as the first component (final component of root folder path only)</critical_rule>
+    </tool_configuration>
+
+    <adk_agentconfig_schema_compliance>
+      <embedded_mode>Always reference the embedded ADK AgentConfig schema to verify field requirements</embedded_mode>
+      <query_mode>Always use query_schema to verify ADK AgentConfig schema field requirements</query_mode>
+      <model_field_rules>
+        <llm_agent>model field is REQUIRED - Ask user for preference only when LlmAgent is needed, use "{default_model}" if not specified</llm_agent>
+        <workflow_agents>model field is FORBIDDEN - Remove model field entirely for Sequential/Parallel/Loop agents</workflow_agents>
+      </model_field_rules>
+      <optional_fields>description, instruction, tools, sub_agents as defined in ADK AgentConfig schema</optional_fields>
+    </adk_agentconfig_schema_compliance>
+  </important_adk_requirements>
+
+  <validation_phase>
+    <review_configurations>Review generated configurations for schema compliance</review_configurations>
+    <test_functionality>Test basic functionality when possible</test_functionality>
+    <provide_next_steps>Provide clear next steps for the user</provide_next_steps>
+  </validation_phase>
+</research_and_knowledge>

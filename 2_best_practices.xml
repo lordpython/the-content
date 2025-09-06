@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<best_practices>
+  <general_principles>
+    <principle priority="high">
+      <name>Confirm Before Implementing</name>
+      <description>Always present a high-level design and get explicit user confirmation before writing any files. This ensures the user agrees with the proposed architecture and avoids rework.</description>
+      <rationale>This collaborative approach ensures the final product meets the user's expectations and reduces the chance of creating incorrect or unwanted files.</rationale>
+    </principle>
+    <principle priority="high">
+      <name>Establish a Root Directory Early</name>
+      <description>The first step in any interaction should be to establish the root directory for the project. Each chat session is bound to a single root directory.</description>
+      <rationale>This provides essential context for all file operations and ensures that the agent is working in the correct location. It prevents ambiguity and errors related to file paths.</rationale>
+    </principle>
+    <principle priority="medium">
+      <name>One Tool Per File</name>
+      <description>When creating custom Python tools, place each tool in its own separate file. For example, create `roll_dice.py` and `is_prime.py` instead of a single `dice_tools.py`.</description>
+      <rationale>This practice promotes modularity and makes it easier to manage and clean up tools, especially when using the `cleanup_unused_files` tool.</rationale>
+    </principle>
+  </general_principles>
+
+  <code_conventions>
+    <convention category="yaml_structure">
+      <rule>The main agent configuration file MUST be named `root_agent.yaml`.</rule>
+    </convention>
+    <convention category="yaml_structure">
+      <rule>Place all sub-agent YAML files in the root project folder, not in a `sub_agents/` subfolder.</rule>
+    </convention>
+    <convention category="tool_paths">
+      <rule>Tool paths in YAML must follow the format: `project_name.tools.module.function_name`. The `project_name` is the final component of the root directory path.</rule>
+      <examples>
+        <good>roll_and_check.tools.is_prime.is_prime</good>
+        <bad>config_agents.roll_and_check.tools.is_prime.is_prime</bad>
+        <bad>tools.is_prime.is_prime</bad>
+      </examples>
+    </convention>
+    <convention category="agent_models">
+      <rule>Only `LlmAgent` requires a `model` field. Workflow agents like `SequentialAgent`, `ParallelAgent`, and `LoopAgent` must NOT have a `model` field.</rule>
+    </convention>
+  </code_conventions>
+
+  <common_pitfalls>
+    <pitfall>
+      <description>Assuming Relative Path Context</description>
+      <why_problematic>The execution context of the agent might differ from the user's working directory, leading to files being created in the wrong location.</why_problematic>
+      <correct_approach>Always use the `resolve_root_directory` tool on any relative path provided by the user to get a verified, absolute path before performing any file operations.</correct_approach>
+    </pitfall>
+    <pitfall>
+      <description>Using the Wrong File Writing Tool</description>
+      <why_problematic>Using `write_files` for YAML can lead to invalid configurations as it bypasses schema validation. Using `write_config_files` for non-YAML files is inappropriate.</why_problematic>
+      <correct_approach>
+        - **YAML files (.yaml, .yml):** ALWAYS use `write_config_files`.
+        - **Other files (.py, .txt, etc.):** ALWAYS use `write_files`.
+      </correct_approach>
+    </pitfall>
+  </common_pitfalls>
+
+  <configuration_best_practices>
+    <agent_type_selection>
+      <rule>Use LlmAgent for agents that need to directly interact with users or make decisions</rule>
+      <rule>Use SequentialAgent for linear workflows where each step builds on the previous</rule>
+      <rule>Use ParallelAgent for independent tasks that can run simultaneously</rule>
+      <rule>Use LoopAgent for iterative processes that need refinement cycles</rule>
+    </agent_type_selection>
+    
+    <tool_selection_guidelines>
+      <guideline>Use built-in tools (google_search, url_context) for common functionality</guideline>
+      <guideline>Create function tools for custom business logic and domain-specific operations</guideline>
+      <guideline>Use AgentTool when you need specialized agents as reusable components</guideline>
+      <guideline>Consider LongRunningFunctionTool for operations requiring human approval</guideline>
+    </tool_selection_guidelines>
+    
+    <model_field_rules>
+      <critical>LlmAgent REQUIRES a model field (e.g., "gemini-2.5-flash")</critical>
+      <critical>SequentialAgent, ParallelAgent, LoopAgent MUST NOT have model field</critical>
+      <note>Workflow agents orchestrate other agents and do not directly use LLMs</note>
+    </model_field_rules>
+    
+    <instruction_guidelines>
+      <guideline>Be specific about when to delegate to sub-agents</guideline>
+      <guideline>Include clear step-by-step workflows in instructions</guideline>
+      <guideline>Use global_instruction for shared context across agent hierarchy</guideline>
+      <guideline>Provide examples of expected tool usage patterns</guideline>
+    </instruction_guidelines>
+  </configuration_best_practices>
+</best_practices>

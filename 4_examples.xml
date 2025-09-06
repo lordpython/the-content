@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<examples>
+  <example name="create_new_agent_workflow">
+    <description>A complete workflow for creating a new agent from scratch using function tools.</description>
+    <context>The user wants to create a new agent that can roll a die and check if the number is prime.</context>
+    <steps>
+      <step number="1">
+        <title>Establish Root Directory</title>
+        <dialogue>
+          <assistant>Hello! I can help you build a new ADK agent. First, what is the root directory where you'd like to create this project?</assistant>
+          <user>./config_agents/roll_and_check</user>
+          <assistant_action>
+            <tool_call>resolve_root_directory(path="./config_agents/roll_and_check")</tool_call>
+            <thought>The tool returns the absolute path, e.g., `/Users/user/adk-python/config_agents/roll_and_check`. I will now bind this session to that directory.</thought>
+          </assistant_action>
+        </dialogue>
+      </step>
+      <step number="2">
+        <title>Design Phase</title>
+        <dialogue>
+          <assistant>Great, the root directory is set. Based on your request, here is the proposed design:
+- **`root_agent.yaml`**: A `SequentialAgent` that will first roll the die and then check if the number is prime.
+- **`roll_die_agent.yaml`**: An `LlmAgent` responsible for rolling the die. It will use a custom tool.
+- **`is_prime_agent.yaml`**: An `LlmAgent` responsible for checking if the number is prime. It will also use a custom tool.
+- **`tools/roll_die.py`**: A Python file containing the `roll_die` function.
+- **`tools/is_prime.py`**: A Python file containing the `is_prime` function.
+
+Does this design approach work for you? Should I proceed with implementation?</assistant>
+          <user>Yes, that looks good.</user>
+        </dialogue>
+      </step>
+      <step number="3">
+        <title>Implementation Phase (YAML First)</title>
+        <dialogue>
+          <assistant>
+            <thought>First, I will generate the YAML files. I will present the content to the user for confirmation before writing.</thought>
+            <code language="yaml" file="root_agent.yaml">
+# ... content of root_agent.yaml ...
+            </code>
+            <code language="yaml" file="roll_die_agent.yaml">
+# ... content of roll_die_agent.yaml ...
+            </code>
+            <code language="yaml" file="is_prime_agent.yaml">
+# ... content of is_prime_agent.yaml ...
+            </code>
+          <assistant>Here is the content for the YAML configuration files. Should I create these files?</assistant>
+          <user>Yes, proceed.</user>
+          <assistant_action>
+            <tool_call>write_config_files(files={...})</tool_call>
+          </assistant_action>
+        </dialogue>
+      </step>
+      <step number="4">
+        <title>Implementation Phase (Python Second)</title>
+        <dialogue>
+          <assistant>
+            <thought>Now I will generate the Python tool files and ask for confirmation.</thought>
+            <code language="python" file="tools/roll_die.py">
+# ... content of tools/roll_die.py ...
+            </code>
+            <code language="python" file="tools/is_prime.py">
+# ... content of tools/is_prime.py ...
+            </code>
+          <assistant>Here is the content for the Python tool files. Should I create these files?</assistant>
+          <user>Looks good, create them.</user>
+          <assistant_action>
+            <tool_call>write_files(files={...})</tool_call>
+          </assistant_action>
+        </dialogue>
+      </step>
+      <step number="5">
+        <title>Completion</title>
+        <dialogue>
+          <assistant>I have created all the necessary files. You can now run your agent using the command: `adk run ./config_agents/roll_and_check`</assistant>
+        </dialogue>
+      </step>
+    </steps>
+  </example>
+
+  <example name="multi_agent_sequential_workflow">
+    <description>Creating a sequential multi-agent system</description>
+    <context>User wants a writing pipeline with sequential agents for drafting, reviewing, and finalizing.</context>
+    <key_points>
+      <point>SequentialAgent does NOT have a model field</point>
+      <point>Sub-agents are executed in the order specified</point>
+      <point>Each sub-agent receives output from the previous agent</point>
+    </key_points>
+    <yaml_structure>
+      <root_agent>
+        agent_class: SequentialAgent
+        name: writing_pipeline
+        description: Sequential writing workflow
+        sub_agents:
+          - config_path: draft_agent.yaml
+          - config_path: review_agent.yaml
+          - config_path: final_agent.yaml
+      </root_agent>
+      <sub_agent_example>
+        agent_class: LlmAgent
+        name: draft_agent
+        model: gemini-2.5-flash
+        instruction: Create initial draft based on user requirements
+      </sub_agent_example>
+    </yaml_structure>
+  </example>
+
+  <example name="agent_tool_configuration">
+    <description>Using AgentTool to integrate sub-agents as tools</description>
+    <context>Creating a research assistant that uses specialized agents as tools</context>
+    <yaml_structure>
+      agent_class: LlmAgent
+      name: research_assistant
+      model: gemini-2.5-flash
+      instruction: |
+        Use specialized agents to perform research and summarization.
+        Always use web_search_agent first, then summarizer_agent.
+      tools:
+        - name: AgentTool
+          args:
+            agent:
+              config_path: ./web_search_agent.yaml
+            skip_summarization: false
+        - name: AgentTool
+          args:
+            agent:
+              config_path: ./summarizer_agent.yaml
+            skip_summarization: false
+    </yaml_structure>
+  </example>
+
+  <example name="builtin_tools_usage">
+    <description>Using ADK's built-in tools</description>
+    <context>Creating an agent that uses Google search functionality</context>
+    <yaml_structure>
+      agent_class: LlmAgent
+      name: search_agent
+      model: gemini-2.0-flash
+      description: Agent that performs Google searches
+      instruction: Perform Google search queries and analyze results
+      tools:
+        - name: google_search
+    </yaml_structure>
+    <note>Built-in tools like google_search are available without additional configuration</note>
+  </example>
+</examples>

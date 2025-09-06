@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration_patterns>
+  <tool_configurations>
+    <pattern name="builtin_tools">
+      <description>Using ADK's built-in tools like google_search</description>
+      <yaml_example>
+        tools:
+          - name: google_search
+      </yaml_example>
+      <use_case>For agents that need web search capabilities</use_case>
+    </pattern>
+    
+    <pattern name="function_tools">
+      <description>Custom Python functions as tools</description>
+      <yaml_example>
+        tools:
+          - name: project_name.tools.roll_die
+          - name: project_name.tools.check_prime
+      </yaml_example>
+      <use_case>For custom business logic and specific functionality</use_case>
+      <requirements>
+        - Python files must exist in tools/ directory
+        - Function signatures must include proper type hints
+        - Use ToolContext parameter for state management
+      </requirements>
+    </pattern>
+    
+    <pattern name="agent_tools">
+      <description>Using other agents as tools</description>
+      <yaml_example>
+        tools:
+          - name: AgentTool
+            args:
+              agent:
+                config_path: ./web_search_agent.yaml
+              skip_summarization: false
+      </yaml_example>
+      <use_case>For complex workflows that need specialized sub-agents</use_case>
+    </pattern>
+    
+    <pattern name="human_in_the_loop">
+      <description>Tools that require human approval or interaction</description>
+      <yaml_example>
+        tools:
+          - name: project_name.tools.reimburse
+          - name: LongRunningFunctionTool
+            args:
+              func: project_name.tools.ask_for_approval
+      </yaml_example>
+      <use_case>For sensitive operations requiring human oversight</use_case>
+    </pattern>
+  </tool_configurations>
+
+  <agent_architectures>
+    <pattern name="single_llm_agent">
+      <description>Simple agent with model and tools</description>
+      <yaml_example>
+        agent_class: LlmAgent
+        name: my_agent
+        model: gemini-2.5-flash
+        description: Agent description
+        instruction: |
+          Your instructions here
+        tools:
+          - name: tool_name
+      </yaml_example>
+    </pattern>
+    
+    <pattern name="sequential_workflow">
+      <description>Agents that execute sub-agents in sequence</description>
+      <yaml_example>
+        agent_class: SequentialAgent
+        name: pipeline_agent
+        description: Executes agents in sequence
+        sub_agents:
+          - config_path: sub_agents/writer_agent.yaml
+          - config_path: sub_agents/reviewer_agent.yaml
+          - config_path: sub_agents/refactorer_agent.yaml
+      </yaml_example>
+      <note>Sequential agents do NOT have a model field</note>
+    </pattern>
+    
+    <pattern name="llm_with_sub_agents">
+      <description>LLM agent that delegates to specialized sub-agents</description>
+      <yaml_example>
+        agent_class: LlmAgent
+        name: coordinator_agent
+        model: gemini-2.5-flash
+        instruction: |
+          You coordinate between specialized agents:
+          - For coding questions, use code_tutor_agent
+          - For math questions, use math_tutor_agent
+        sub_agents:
+          - config_path: code_tutor_agent.yaml
+          - config_path: math_tutor_agent.yaml
+      </yaml_example>
+    </pattern>
+    
+    <pattern name="loop_agent">
+      <description>Agent that executes sub-agents in a loop</description>
+      <yaml_example>
+        agent_class: SequentialAgent
+        name: iterative_pipeline
+        description: Iterative writing pipeline
+        sub_agents:
+          - config_path: writer_agents/initial_writer_agent.yaml
+          - config_path: loop_agent.yaml
+      </yaml_example>
+    </pattern>
+  </agent_architectures>
+
+  <sub_agent_configurations>
+    <pattern name="config_path_reference">
+      <description>Reference sub-agents by YAML file path</description>
+      <yaml_example>
+        sub_agents:
+          - config_path: ./work_agent.yaml
+          - config_path: sub_agents/specialized_agent.yaml
+      </yaml_example>
+      <file_location>Sub-agent YAML files should be in the same directory as root_agent.yaml or in a sub_agents/ folder</file_location>
+    </pattern>
+    
+    <pattern name="code_reference">
+      <description>Reference sub-agents by Python code path</description>
+      <yaml_example>
+        sub_agents:
+          - code: project_name.life_agent.agent
+      </yaml_example>
+      <use_case>When sub-agents are defined programmatically in Python</use_case>
+    </pattern>
+  </sub_agent_configurations>
+
+  <advanced_configurations>
+    <pattern name="generate_content_config">
+      <description>Configure model generation parameters</description>
+      <yaml_example>
+        generate_content_config:
+          safety_settings:
+            - category: HARM_CATEGORY_DANGEROUS_CONTENT
+              threshold: 'OFF'
+          temperature: 0.7
+          max_output_tokens: 2048
+      </yaml_example>
+    </pattern>
+    
+    <pattern name="global_instruction">
+      <description>Shared instruction across agent hierarchy</description>
+      <yaml_example>
+        global_instruction: You are DicePrimeBot, ready to roll dice and check prime numbers.
+        instruction: |
+          Specific instructions for this agent level
+      </yaml_example>
+    </pattern>
+  </advanced_configurations>
+
+  <file_structure_patterns>
+    <single_agent_project>
+      my_project/
+      ├── root_agent.yaml
+      ├── tools/
+      │   ├── __init__.py
+      │   ├── custom_tool.py
+      │   └── another_tool.py
+      └── __init__.py
+    </single_agent_project>
+    
+    <multi_agent_project>
+      my_project/
+      ├── root_agent.yaml
+      ├── sub_agent_1.yaml
+      ├── sub_agent_2.yaml
+      ├── tools/
+      │   ├── __init__.py
+      │   ├── shared_tool.py
+      │   └── specialized_tool.py
+      ├── sub_agents/
+      │   ├── writer_agent.yaml
+      │   └── reviewer_agent.yaml
+      └── __init__.py
+    </multi_agent_project>
+  </file_structure_patterns>
+
+  <tool_implementation_examples>
+    <basic_function>
+      def roll_die(sides: int, tool_context: ToolContext) -> int:
+          """Roll a die and return the result."""
+          result = random.randint(1, sides)
+          return result
+    </basic_function>
+    
+    <async_function>
+      async def check_prime(nums: list[int]) -> str:
+          """Check if numbers are prime."""
+          # Implementation here
+          return result_string
+    </async_function>
+    
+    <stateful_function>
+      def track_rolls(sides: int, tool_context: ToolContext) -> int:
+          """Roll die and track in state."""
+          result = random.randint(1, sides)
+          if 'rolls' not in tool_context.state:
+              tool_context.state['rolls'] = []
+          tool_context.state['rolls'].append(result)
+          return result
+    </stateful_function>
+  </tool_implementation_examples>
+</configuration_patterns>
